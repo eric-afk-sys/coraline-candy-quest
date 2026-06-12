@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Coraline's Candy Quest 🍭</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#fff5ec;
+    --pink:#ff6f9c;
+    --pink-deep:#e84a7f;
+    --berry:#7a2e4d;
+    --lemon:#ffd93b;
+    --card:#ffffff;
+    --cell:44px;
+    --font-display:'Baloo 2','Comic Sans MS','Segoe UI Rounded','Segoe UI',cursive;
+    --font-body:'Quicksand','Segoe UI Rounded','Segoe UI',sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;}
+  html,body{height:100%;overflow:hidden;overscroll-behavior:none;}
+  body{
+    font-family:var(--font-body);
+    color:var(--berry);
+    background:
+      radial-gradient(circle at 18% 12%, rgba(255,111,156,.14) 0 42px, transparent 43px),
+      radial-gradient(circle at 82% 28%, rgba(255,217,59,.20) 0 34px, transparent 35px),
+      radial-gradient(circle at 10% 70%, rgba(111,200,255,.16) 0 38px, transparent 39px),
+      radial-gradient(circle at 88% 82%, rgba(176,110,240,.14) 0 46px, transparent 47px),
+      radial-gradient(circle at 50% 45%, rgba(109,221,99,.10) 0 30px, transparent 31px),
+      var(--cream);
+    touch-action:manipulation;
+  }
+  /* ------- floating background candies ------- */
+  .floater{position:fixed;font-size:42px;opacity:.13;pointer-events:none;animation:floaty 7s ease-in-out infinite;z-index:0;}
+  @keyframes floaty{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-22px) rotate(8deg)}}
+
+  .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;z-index:5;}
+  .hidden{display:none !important;}
+
+  /* ================= START SCREEN ================= */
+  #startScreen{text-align:center;gap:10px;}
+  .big-lolli{font-size:84px;animation:bounce 2.2s ease-in-out infinite;filter:drop-shadow(0 8px 10px rgba(122,46,77,.25));}
+  @keyframes bounce{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-16px) rotate(6deg)}}
+  h1{
+    font-family:var(--font-display);font-weight:800;font-size:clamp(38px,11vw,58px);line-height:1.02;
+    background:linear-gradient(180deg,var(--pink) 20%,var(--pink-deep) 80%);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+    filter:drop-shadow(0 3px 0 rgba(122,46,77,.18));
+    margin:6px 0 2px;
+  }
+  .sub{font-weight:700;font-size:17px;opacity:.85;margin-bottom:18px;}
+  .dots{display:flex;gap:8px;margin-bottom:26px;}
+  .dot{width:14px;height:14px;border-radius:50%;background:#f3d9c8;box-shadow:inset 0 -2px 3px rgba(122,46,77,.15);}
+  .dot.done{background:linear-gradient(180deg,#ffd93b,#ffb53b);box-shadow:0 0 8px rgba(255,200,60,.8);}
+  .btn{
+    font-family:var(--font-display);font-weight:800;border:none;cursor:pointer;color:#fff;
+    background:linear-gradient(180deg,#ff86ac 0%,var(--pink) 45%,var(--pink-deep) 100%);
+    font-size:26px;padding:16px 58px;border-radius:50px;letter-spacing:2px;
+    box-shadow:0 7px 0 #b53462,0 14px 22px rgba(232,74,127,.35);
+    transition:transform .08s,box-shadow .08s;
+  }
+  .btn:active{transform:translateY(6px);box-shadow:0 1px 0 #b53462,0 4px 8px rgba(232,74,127,.3);}
+  .btn.small{font-size:19px;padding:12px 36px;letter-spacing:1px;}
+  .made-with{margin-top:30px;font-size:14px;font-weight:700;opacity:.55;}
+
+  /* ================= GAME SCREEN ================= */
+  #gameScreen{justify-content:flex-start;padding-top:max(14px,env(safe-area-inset-top));gap:10px;}
+  #hud{width:min(94vw,440px);display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .hud-chip{
+    background:var(--card);border-radius:18px;padding:7px 14px;text-align:center;
+    box-shadow:0 4px 10px rgba(122,46,77,.12);font-weight:700;
+  }
+  .hud-label{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;opacity:.55;}
+  .hud-value{font-family:var(--font-display);font-weight:800;font-size:21px;line-height:1.05;}
+  #movesChip .hud-value{font-size:26px;color:var(--pink-deep);}
+  .icon-btn{
+    background:var(--card);border:none;width:42px;height:42px;border-radius:50%;font-size:19px;cursor:pointer;
+    box-shadow:0 4px 10px rgba(122,46,77,.12);display:flex;align-items:center;justify-content:center;color:var(--berry);
+  }
+  .icon-btn:active{transform:scale(.9);}
+  #hudBtns{display:flex;gap:8px;}
+
+  #progressWrap{width:min(94vw,440px);background:var(--card);border-radius:20px;padding:8px 12px;box-shadow:0 4px 10px rgba(122,46,77,.12);}
+  #progressLabel{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:4px;}
+  #progressBar{height:14px;background:#f6e3d3;border-radius:10px;overflow:hidden;position:relative;}
+  #progressFill{
+    height:100%;width:0%;border-radius:10px;transition:width .4s ease;
+    background:linear-gradient(90deg,#ffd93b,#ff9a3b,var(--pink));
+    box-shadow:0 0 8px rgba(255,150,80,.7);
+  }
+
+  #boardWrap{
+    background:var(--card);border-radius:26px;padding:10px;
+    box-shadow:0 12px 30px rgba(122,46,77,.18),inset 0 0 0 4px #ffe3ee;
+    position:relative;
+  }
+  #board{
+    position:relative;width:min(92vw,58vh,430px);aspect-ratio:1/1;
+    touch-action:none;border-radius:18px;overflow:hidden;
+    background:repeating-linear-gradient(45deg,#fff8f2 0 14px,#fdf1e6 14px 28px);
+  }
+  .candy{
+    position:absolute;top:0;left:0;width:var(--cell);height:var(--cell);
+    transition:transform .24s cubic-bezier(.34,1.3,.55,1);
+    display:flex;align-items:center;justify-content:center;will-change:transform;
+  }
+  .skin{
+    width:84%;height:84%;position:relative;
+    transition:transform .22s,opacity .22s;
+    box-shadow:inset 0 -5px 8px rgba(0,0,0,.18),inset 0 4px 6px rgba(255,255,255,.5),0 3px 5px rgba(122,46,77,.22);
+  }
+  .skin::after{ /* glossy shine */
+    content:'';position:absolute;top:12%;left:16%;width:34%;height:24%;
+    background:rgba(255,255,255,.75);border-radius:50%;transform:rotate(-22deg);filter:blur(.6px);
+  }
+  .c0 .skin{background:radial-gradient(circle at 35% 30%,#ff9db7,#ff5e7e 60%,#d8345c);border-radius:50%;}
+  .c1 .skin{background:radial-gradient(circle at 35% 30%,#ffc581,#ffa033 60%,#e07c0f);border-radius:30%;}
+  .c2 .skin{background:radial-gradient(circle at 35% 30%,#ffe98a,#ffd93b 60%,#dfb214);border-radius:50% 50% 50% 50%/60% 60% 40% 40%;transform:rotate(45deg);width:72%;height:72%;border-radius:24%;}
+  .c2 .skin::after{transform:rotate(-67deg);}
+  .c3 .skin{background:radial-gradient(circle at 35% 30%,#a4f09b,#6ddd63 60%,#3eae35);border-radius:50px;height:62%;}
+  .c4 .skin{background:radial-gradient(circle at 35% 30%,#9adcff,#4fc3ff 60%,#1f93d8);border-radius:50px;width:62%;}
+  .c5 .skin{background:radial-gradient(circle at 35% 30%,#d3a8f8,#b06ef0 60%,#8442c8);border-radius:38% 62% 38% 62%/62% 38% 62% 38%;}
+  .candy.sel .skin{animation:wob .35s ease-in-out infinite;outline:3px solid rgba(255,255,255,.9);outline-offset:2px;border-radius:inherit;}
+  @keyframes wob{0%,100%{transform:scale(1.06) rotate(-5deg)}50%{transform:scale(1.06) rotate(5deg)}}
+  .candy.star .skin{box-shadow:inset 0 -5px 8px rgba(0,0,0,.18),inset 0 4px 6px rgba(255,255,255,.5),0 0 14px 3px rgba(255,220,80,.95);}
+  .candy .sp{
+    position:absolute;font-size:calc(var(--cell)*.42);pointer-events:none;
+    animation:spin 2.6s linear infinite;filter:drop-shadow(0 0 4px #fff);
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .candy.pop .skin{transform:scale(0);opacity:0;}
+  .candy.pop .sp{display:none;}
+
+  /* combo text */
+  #combo{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;
+    font-family:var(--font-display);font-weight:800;font-size:38px;color:#fff;z-index:30;
+    text-shadow:0 3px 0 var(--pink-deep),0 6px 14px rgba(122,46,77,.4);opacity:0;
+  }
+  #combo.show{animation:comboPop .8s ease forwards;}
+  @keyframes comboPop{0%{opacity:0;transform:scale(.3)}25%{opacity:1;transform:scale(1.15)}55%{transform:scale(1)}100%{opacity:0;transform:scale(1) translateY(-30px)}}
+
+  #toast{
+    position:fixed;bottom:9%;left:50%;transform:translateX(-50%) scale(.8);z-index:60;
+    background:var(--berry);color:#fff;font-weight:700;padding:10px 22px;border-radius:30px;
+    opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;font-size:15px;white-space:nowrap;
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) scale(1);}
+
+  /* ================= OVERLAYS ================= */
+  #overlay{
+    position:fixed;inset:0;background:rgba(122,46,77,.45);backdrop-filter:blur(4px);
+    display:flex;align-items:center;justify-content:center;z-index:50;padding:24px;
+  }
+  .card{
+    background:var(--card);border-radius:30px;padding:30px 26px;text-align:center;width:min(88vw,360px);
+    box-shadow:0 20px 50px rgba(60,10,30,.35),inset 0 0 0 4px #ffe3ee;
+    animation:cardIn .45s cubic-bezier(.34,1.4,.55,1);
+  }
+  @keyframes cardIn{from{transform:scale(.5) translateY(40px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+  .card h2{font-family:var(--font-display);font-weight:800;font-size:30px;color:var(--pink-deep);margin-bottom:6px;}
+  .card .stars{font-size:40px;letter-spacing:4px;margin:8px 0 2px;min-height:48px;}
+  .card .stars span{display:inline-block;animation:starIn .5s cubic-bezier(.34,1.6,.55,1) backwards;}
+  .card .stars span:nth-child(2){animation-delay:.18s}
+  .card .stars span:nth-child(3){animation-delay:.36s}
+  @keyframes starIn{from{transform:scale(0) rotate(-180deg)}to{transform:scale(1) rotate(0)}}
+  .card .msg{font-size:17px;font-weight:700;line-height:1.45;margin:10px 0 20px;}
+  .card .score-line{font-size:14px;font-weight:700;opacity:.6;margin-bottom:16px;}
+
+  /* ================= FINALE ================= */
+  #finale{
+    background:
+      radial-gradient(circle at 50% 0%, rgba(255,217,59,.25), transparent 55%),
+      linear-gradient(180deg,#ffe9f1,#fff5ec 60%);
+    text-align:center;z-index:55;overflow:hidden;
+  }
+  #finale .crown{font-size:70px;animation:bounce 2s ease-in-out infinite;}
+  #finale h2{
+    font-family:var(--font-display);font-weight:800;font-size:clamp(30px,9vw,44px);line-height:1.1;
+    color:var(--pink-deep);margin:8px 0 14px;text-shadow:0 3px 0 #ffd3e2;
+  }
+  #finale .bless{
+    font-size:18px;font-weight:700;line-height:1.7;max-width:340px;margin-bottom:10px;
+    background:rgba(255,255,255,.75);border-radius:24px;padding:20px 22px;
+    box-shadow:0 10px 26px rgba(232,74,127,.15);
+  }
+  #finale .hearts{font-size:30px;letter-spacing:8px;margin:8px 0 22px;animation:floaty 3s ease-in-out infinite;}
+  .cf{position:fixed;top:-24px;border-radius:3px;z-index:54;pointer-events:none;animation:cfFall linear forwards;}
+  @keyframes cfFall{to{transform:translateY(115vh) rotate(780deg);}}
+</style>
+</head>
+<body>
+
+<div class="floater" style="top:8%;left:6%;">🍭</div>
+<div class="floater" style="top:14%;right:8%;animation-delay:-2s;">🍬</div>
+<div class="floater" style="bottom:18%;left:10%;animation-delay:-4s;">🧁</div>
+<div class="floater" style="bottom:8%;right:7%;animation-delay:-1s;">🍩</div>
+
+<!-- START -->
+<div id="startScreen" class="screen">
+  <div class="big-lolli">🍭</div>
+  <h1>Coraline's<br>Candy Quest</h1>
+  <p class="sub">A sweet little game, made just for you 💝</p>
+  <div class="dots" id="dots"></div>
+  <button class="btn" id="playBtn">PLAY</button>
+  <p class="made-with">Made with love for Coraline 🍬</p>
+</div>
+
+<!-- GAME -->
+<div id="gameScreen" class="screen hidden">
+  <div id="hud">
+    <div class="hud-chip"><div class="hud-label">Level</div><div class="hud-value" id="lvlText">1/10</div></div>
+    <div class="hud-chip" id="movesChip"><div class="hud-label">Moves</div><div class="hud-value" id="movesText">20</div></div>
+    <div class="hud-chip"><div class="hud-label">Score</div><div class="hud-value" id="scoreText">0</div></div>
+    <div id="hudBtns">
+      <button class="icon-btn" id="muteBtn">🔊</button>
+      <button class="icon-btn" id="retryBtn">↺</button>
+    </div>
+  </div>
+  <div id="progressWrap">
+    <div id="progressLabel"><span>Goal</span><span id="targetText">0 / 1200</span></div>
+    <div id="progressBar"><div id="progressFill"></div></div>
+  </div>
+  <div id="boardWrap">
+    <div id="board"></div>
+    <div id="combo"></div>
+  </div>
+</div>
+
+<!-- LEVEL DONE / FAIL OVERLAY -->
+<div id="overlay" class="hidden">
+  <div class="card">
+    <h2 id="ovTitle"></h2>
+    <div class="stars" id="ovStars"></div>
+    <div class="msg" id="ovMsg"></div>
+    <div class="score-line" id="ovScore"></div>
+    <button class="btn small" id="ovBtn"></button>
+  </div>
+</div>
+
+<!-- FINALE -->
+<div id="finale" class="screen hidden">
+  <div class="crown">👑</div>
+  <h2>CONGRATULATIONS,<br>CORALINE!</h2>
+  <div class="bless">
+    You beat all 10 levels — you're officially the <b>Candy Queen</b>! 🎉<br><br>
+    Wishing you days as sweet as candy, smiles as bright as stars, and dreams that always come true.<br><br>
+    And one more wish from the bottom of our hearts: <b>to see you and David again very soon.</b> We miss you both so much! 💕
+  </div>
+  <div class="hearts">💖 ⭐ 💖</div>
+  <button class="btn small" id="againBtn">PLAY AGAIN</button>
+</div>
+
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ============ CONFIG ============ */
+const ROWS = 8, COLS = 8, NLEVELS = 10;
+const LEVELS = [
+  {colors:5, moves:20, target:1600},
+  {colors:5, moves:20, target:1900},
+  {colors:5, moves:20, target:2100},
+  {colors:5, moves:22, target:2300},
+  {colors:6, moves:22, target:2000},
+  {colors:6, moves:22, target:2200},
+  {colors:6, moves:24, target:2600},
+  {colors:6, moves:24, target:2800},
+  {colors:6, moves:26, target:3000},
+  {colors:6, moves:28, target:3200},
+];
+const CHEERS = [
+  "Sweet start, Coraline! 🍬 You're a natural at this!",
+  "Two levels down! The candies are cheering for you! 🎉",
+  "Amazing! You're on a roll, Coraline! 🍭",
+  "Fantastic! Nothing can stop you now! ⭐",
+  "Halfway there! You're absolutely crushing it! 💪",
+  "Brilliant! These candies don't stand a chance! 🌈",
+  "Incredible, Coraline! You make it look easy! ✨",
+  "Level 8 done — keep shining, superstar! 🌟",
+  "One more to go! The grand finale awaits you! 🎆",
+];
+const FAILS = [
+  "So close! The candies believe in you! 💪",
+  "Almost had it! One more try? 🍬",
+  "Don't give up, Coraline — you've got this! 🌟",
+];
+const COMBO_WORDS = ["SWEET!","TASTY!","DIVINE!","SUGAR RUSH!"];
+
+/* ============ STATE ============ */
+let grid = [], level = 0, score = 0, movesLeft = 0;
+let busy = true, sel = null, cellPx = 44, ptrStart = null;
+let confettiTimer = null;
+
+const $ = id => document.getElementById(id);
+const board = $('board');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const key = (r,c) => r*COLS + c;
+const rnd = n => Math.floor(Math.random()*n);
+
+/* ============ SAFE STORAGE ============ */
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v===null ? d : v; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
+};
+
+/* ============ SOUND ============ */
+let actx = null;
+let muted = store.get('ccq_mute','0') === '1';
+function audio(){
+  if(!actx){
+    try{ actx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ return null; }
+  }
+  if(actx && actx.state === 'suspended') actx.resume();
+  return actx;
+}
+function tone(freq, dur, type, vol, delay){
+  if(muted) return;
+  const ctx = audio(); if(!ctx) return;
+  try{
+    const t0 = ctx.currentTime + (delay||0);
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || 'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol || .15, t0);
+    g.gain.exponentialRampToValueAtTime(.001, t0 + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t0); o.stop(t0 + dur + .05);
+  }catch(e){}
+}
+const sndSwap = () => tone(220, .09, 'sine', .1);
+const sndBad  = () => tone(130, .18, 'sawtooth', .06);
+const sndPop  = n => tone(300 + Math.min(n,6)*110, .14, 'triangle', .16);
+const sndStar = () => { tone(620,.16,'triangle',.18); tone(930,.2,'triangle',.14,.07); };
+const sndWin  = () => [523,659,784,1047].forEach((f,i)=>tone(f,.28,'triangle',.16,i*.13));
+const sndFinale = () => [523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,.4,'triangle',.15,i*.16));
+function buzz(ms){ try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(e){} }
+
+/* ============ HELPERS ============ */
+function showToast(text){
+  const t = $('toast');
+  t.textContent = text;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 1600);
+}
+function setTransform(cd, r, c){
+  cd.el.style.transform = `translate(${c*cellPx}px, ${r*cellPx}px)`;
+}
+function resize(){
+  cellPx = board.clientWidth / COLS;
+  document.documentElement.style.setProperty('--cell', cellPx + 'px');
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++)
+    if(grid[r] && grid[r][c]) setTransform(grid[r][c], r, c);
+}
+window.addEventListener('resize', resize);
+
+/* ============ BOARD ============ */
+function createCandy(t, special){
+  const el = document.createElement('div');
+  el.className = 'candy c' + t + (special ? ' star' : '');
+  el.innerHTML = '<div class="skin"></div>' + (special ? '<span class="sp">⭐</span>' : '');
+  board.appendChild(el);
+  return {t, s: special ? 1 : 0, el};
+}
+function makeStar(cd){
+  if(cd.s) return;
+  cd.s = 1;
+  cd.el.classList.add('star');
+  const sp = document.createElement('span');
+  sp.className = 'sp'; sp.textContent = '⭐';
+  cd.el.appendChild(sp);
+}
+function setType(cd, t){
+  cd.el.classList.remove('c' + cd.t);
+  cd.t = t;
+  cd.el.classList.add('c' + t);
+}
+function fillBoard(){
+  const colors = LEVELS[level].colors;
+  grid = Array.from({length: ROWS}, () => Array(COLS).fill(null));
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
+    let t;
+    do{ t = rnd(colors); }
+    while((c>=2 && grid[r][c-1].t===t && grid[r][c-2].t===t) ||
+          (r>=2 && grid[r-1][c].t===t && grid[r-2][c].t===t));
+    grid[r][c] = createCandy(t, false);
+    setTransform(grid[r][c], r, c);
+  }
+}
+function findRuns(){
+  const runs = [];
+  for(let r=0;r<ROWS;r++){
+    let c=0;
+    while(c<COLS){
+      const t = grid[r][c].t; let len=1;
+      while(c+len<COLS && grid[r][c+len].t===t) len++;
+      if(len>=3){ const cells=[]; for(let i=0;i<len;i++) cells.push([r,c+i]); runs.push(cells); }
+      c += len;
+    }
+  }
+  for(let c=0;c<COLS;c++){
+    let r=0;
+    while(r<ROWS){
+      const t = grid[r][c].t; let len=1;
+      while(r+len<ROWS && grid[r+len][c].t===t) len++;
+      if(len>=3){ const cells=[]; for(let i=0;i<len;i++) cells.push([r+i,c]); runs.push(cells); }
+      r += len;
+    }
+  }
+  return runs;
+}
+function matchAt(r,c){
+  const t = grid[r][c].t;
+  let n=1;
+  for(let i=c-1;i>=0   && grid[r][i].t===t;i--) n++;
+  for(let i=c+1;i<COLS && grid[r][i].t===t;i++) n++;
+  if(n>=3) return true;
+  n=1;
+  for(let i=r-1;i>=0   && grid[i][c].t===t;i--) n++;
+  for(let i=r+1;i<ROWS && grid[i][c].t===t;i++) n++;
+  return n>=3;
+}
+function movesExist(){
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
+    for(const [dr,dc] of [[0,1],[1,0]]){
+      const nr=r+dr, nc=c+dc;
+      if(nr>=ROWS || nc>=COLS) continue;
+      const a=grid[r][c], b=grid[nr][nc];
+      grid[r][c]=b; grid[nr][nc]=a;
+      const ok = matchAt(r,c) || matchAt(nr,nc);
+      grid[r][c]=a; grid[nr][nc]=b;
+      if(ok) return true;
+    }
+  }
+  return false;
+}
+async function reshuffle(){
+  showToast('Sweet shuffle! 🍬');
+  const cells = [];
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) cells.push(grid[r][c]);
+  for(let tries=0; tries<80; tries++){
+    const types = cells.map(cd=>cd.t);
+    for(let i=types.length-1;i>0;i--){ const j=rnd(i+1); [types[i],types[j]]=[types[j],types[i]]; }
+    cells.forEach((cd,i)=>setType(cd, types[i]));
+    if(findRuns().length===0 && movesExist()) break;
+  }
+  await sleep(450);
+  if(findRuns().length) await resolveBoard(null); // rare fallback: clear leftovers as a bonus
+}
+
+/* ============ RESOLVE LOOP ============ */
+function expandSpecials(clearSet){
+  const queue = [...clearSet];
+  let starHit = false;
+  while(queue.length){
+    const k = queue.pop();
+    const r = Math.floor(k/COLS), c = k%COLS;
+    const cd = grid[r][c];
+    if(cd && cd.s){
+      cd.s = 0; starHit = true;
+      for(let i=0;i<COLS;i++){ const k2=key(r,i); if(!clearSet.has(k2)){ clearSet.add(k2); queue.push(k2); } }
+      for(let i=0;i<ROWS;i++){ const k2=key(i,c); if(!clearSet.has(k2)){ clearSet.add(k2); queue.push(k2); } }
+    }
+  }
+  return starHit;
+}
+function dropAndFill(){
+  const colors = LEVELS[level].colors;
+  for(let c=0;c<COLS;c++){
+    let w = ROWS-1;
+    for(let r=ROWS-1;r>=0;r--){
+      if(grid[r][c]){
+        if(r!==w){ grid[w][c]=grid[r][c]; grid[r][c]=null; setTransform(grid[w][c], w, c); }
+        w--;
+      }
+    }
+    const newCount = w+1;
+    for(let r=w;r>=0;r--){
+      const cd = createCandy(rnd(colors), false);
+      grid[r][c] = cd;
+      cd.el.style.transition = 'none';
+      setTransform(cd, r-newCount, c);
+      cd.el.getBoundingClientRect(); // reflow so the fall animates
+      cd.el.style.transition = '';
+      setTransform(cd, r, c);
+    }
+  }
+}
+function showCombo(n){
+  const el = $('combo');
+  el.textContent = COMBO_WORDS[Math.min(n-2, COMBO_WORDS.length-1)] + ' ×' + n;
+  el.classList.remove('show');
+  void el.offsetWidth;
+  el.classList.add('show');
+}
+async function resolveBoard(swapCell){
+  let cascade = 1;
+  for(;;){
+    const runs = findRuns();
+    if(!runs.length) break;
+    const clearSet = new Set();
+    runs.forEach(cells => cells.forEach(([r,c]) => clearSet.add(key(r,c))));
+    // 4+ runs spawn a star candy
+    const spawns = [];
+    for(const cells of runs){
+      if(cells.length>=4){
+        const at = (swapCell && cells.find(([r,c]) => r===swapCell[0] && c===swapCell[1]))
+                || cells[Math.floor(cells.length/2)];
+        spawns.push(at);
+      }
+    }
+    const starHit = expandSpecials(clearSet);
+    spawns.forEach(([r,c]) => { clearSet.delete(key(r,c)); makeStar(grid[r][c]); });
+    score += clearSet.size * 20 * cascade;
+    updateHUD();
+    if(cascade>1) showCombo(cascade);
+    if(starHit) sndStar(); else sndPop(cascade);
+    if(spawns.length) sndStar();
+    buzz(20);
+    clearSet.forEach(k => {
+      const cd = grid[Math.floor(k/COLS)][k%COLS];
+      if(cd) cd.el.classList.add('pop');
+    });
+    await sleep(270);
+    clearSet.forEach(k => {
+      const r = Math.floor(k/COLS), c = k%COLS;
+      if(grid[r][c]){ grid[r][c].el.remove(); grid[r][c]=null; }
+    });
+    dropAndFill();
+    await sleep(380);
+    cascade++;
+    swapCell = null;
+  }
+  if(!movesExist()) await reshuffle();
+}
+
+/* ============ INPUT / SWAP ============ */
+function clearSel(){
+  if(sel){ const cd=grid[sel[0]][sel[1]]; if(cd) cd.el.classList.remove('sel'); sel=null; }
+}
+async function trySwap(r1,c1,r2,c2){
+  if(busy) return;
+  if(r2<0||r2>=ROWS||c2<0||c2>=COLS) return;
+  busy = true;
+  clearSel();
+  sndSwap();
+  const a = grid[r1][c1], b = grid[r2][c2];
+  grid[r1][c1]=b; grid[r2][c2]=a;
+  setTransform(a,r2,c2); setTransform(b,r1,c1);
+  await sleep(260);
+  if(findRuns().length===0){
+    grid[r1][c1]=a; grid[r2][c2]=b;
+    setTransform(a,r1,c1); setTransform(b,r2,c2);
+    sndBad();
+    await sleep(260);
+    busy = false;
+    return;
+  }
+  movesLeft--;
+  updateHUD();
+  await resolveBoard([r2,c2]);
+  const target = LEVELS[level].target;
+  if(score >= target){ levelDone(); return; }
+  if(movesLeft <= 0){ levelFail(); return; }
+  busy = false;
+}
+function cellFromEvent(e){
+  const rect = board.getBoundingClientRect();
+  const c = Math.floor((e.clientX - rect.left) / cellPx);
+  const r = Math.floor((e.clientY - rect.top) / cellPx);
+  if(r<0||r>=ROWS||c<0||c>=COLS) return null;
+  return [r,c];
+}
+board.addEventListener('pointerdown', e => {
+  audio();
+  if(busy) return;
+  const rc = cellFromEvent(e);
+  if(!rc) return;
+  ptrStart = {x:e.clientX, y:e.clientY, r:rc[0], c:rc[1]};
+});
+board.addEventListener('pointermove', e => {
+  if(!ptrStart || busy) return;
+  const dx = e.clientX - ptrStart.x, dy = e.clientY - ptrStart.y;
+  if(Math.hypot(dx,dy) < cellPx*0.35) return;
+  const {r,c} = ptrStart;
+  ptrStart = null;
+  if(Math.abs(dx) > Math.abs(dy)) trySwap(r,c, r, c + (dx>0?1:-1));
+  else trySwap(r,c, r + (dy>0?1:-1), c);
+});
+board.addEventListener('pointerup', e => {
+  if(!ptrStart) return;
+  const {r,c} = ptrStart;
+  ptrStart = null;
+  if(busy) return;
+  // tap: select / swap with selected neighbour
+  if(sel){
+    const [sr,sc] = sel;
+    if(Math.abs(sr-r)+Math.abs(sc-c) === 1){ trySwap(sr,sc,r,c); return; }
+    clearSel();
+    if(sr===r && sc===c) return;
+  }
+  sel = [r,c];
+  grid[r][c].el.classList.add('sel');
+});
+board.addEventListener('pointercancel', () => { ptrStart = null; });
+
+/* ============ HUD / FLOW ============ */
+function updateHUD(){
+  const L = LEVELS[level];
+  $('lvlText').textContent = (level+1) + '/' + NLEVELS;
+  $('movesText').textContent = movesLeft;
+  $('scoreText').textContent = score;
+  $('targetText').textContent = Math.min(score,L.target) + ' / ' + L.target;
+  $('progressFill').style.width = Math.min(100, score/L.target*100) + '%';
+}
+function unlocked(){ return Math.min(parseInt(store.get('ccq_level','0'),10), NLEVELS-1); }
+function renderDots(){
+  const done = parseInt(store.get('ccq_level','0'),10);
+  const dots = $('dots');
+  dots.innerHTML = '';
+  for(let i=0;i<NLEVELS;i++){
+    const d = document.createElement('div');
+    d.className = 'dot' + (i<done ? ' done' : '');
+    dots.appendChild(d);
+  }
+}
+async function startLevel(i){
+  level = i;
+  board.innerHTML = '';
+  $('overlay').classList.add('hidden');
+  $('finale').classList.add('hidden');
+  $('startScreen').classList.add('hidden');
+  $('gameScreen').classList.remove('hidden');
+  score = 0;
+  movesLeft = LEVELS[i].moves;
+  sel = null; ptrStart = null;
+  busy = true;
+  resize();
+  fillBoard();
+  resize();
+  if(!movesExist()) await reshuffle();
+  updateHUD();
+  showToast('Level ' + (i+1) + ' — Go, Coraline! 🍭');
+  busy = false;
+}
+function starCount(){
+  if(movesLeft>=6) return 3;
+  if(movesLeft>=3) return 2;
+  return 1;
+}
+function levelDone(){
+  busy = true;
+  sndWin();
+  buzz([40,60,40]);
+  const done = parseInt(store.get('ccq_level','0'),10);
+  if(level+1 > done) store.set('ccq_level', String(level+1));
+  if(level === NLEVELS-1){ setTimeout(showFinale, 600); return; }
+  const stars = starCount();
+  $('ovTitle').textContent = 'LEVEL ' + (level+1) + ' CLEAR!';
+  $('ovStars').innerHTML = '<span>⭐</span><span>' + (stars>1?'⭐':'☆') + '</span><span>' + (stars>2?'⭐':'☆') + '</span>';
+  $('ovMsg').textContent = CHEERS[level];
+  $('ovScore').textContent = 'Score: ' + score + '  ·  Moves left: ' + movesLeft;
+  $('ovBtn').textContent = 'NEXT LEVEL ▶';
+  $('ovBtn').onclick = () => startLevel(level+1);
+  setTimeout(()=>$('overlay').classList.remove('hidden'), 500);
+}
+function levelFail(){
+  busy = true;
+  sndBad();
+  $('ovTitle').textContent = 'OH NO!';
+  $('ovStars').innerHTML = '<span>🍬</span>';
+  $('ovMsg').textContent = FAILS[rnd(FAILS.length)];
+  $('ovScore').textContent = 'Score: ' + score + ' / ' + LEVELS[level].target;
+  $('ovBtn').textContent = 'TRY AGAIN ↺';
+  $('ovBtn').onclick = () => startLevel(level);
+  setTimeout(()=>$('overlay').classList.remove('hidden'), 400);
+}
+function confettiWave(){
+  const colors = ['#ff5e7e','#ffa033','#ffd93b','#6ddd63','#4fc3ff','#b06ef0','#ff86ac'];
+  for(let i=0;i<70;i++){
+    const p = document.createElement('div');
+    p.className = 'cf';
+    const size = 6 + rnd(8);
+    p.style.cssText = `left:${rnd(100)}vw;width:${size}px;height:${size*1.6}px;background:${colors[rnd(colors.length)]};animation-duration:${2.6+Math.random()*2.6}s;animation-delay:${Math.random()*1.2}s;`;
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(), 6500);
+  }
+}
+function showFinale(){
+  $('gameScreen').classList.add('hidden');
+  $('finale').classList.remove('hidden');
+  sndFinale();
+  confettiWave();
+  confettiTimer = setInterval(confettiWave, 3000);
+  setTimeout(()=>{ if(confettiTimer){ clearInterval(confettiTimer); confettiTimer=null; } }, 22000);
+}
+
+/* ============ BUTTONS ============ */
+$('playBtn').onclick = () => { audio(); startLevel(unlocked()); };
+$('againBtn').onclick = () => {
+  if(confettiTimer){ clearInterval(confettiTimer); confettiTimer=null; }
+  startLevel(0);
+};
+$('retryBtn').onclick = () => { if(!$('gameScreen').classList.contains('hidden')) startLevel(level); };
+$('muteBtn').onclick = () => {
+  muted = !muted;
+  store.set('ccq_mute', muted ? '1' : '0');
+  $('muteBtn').textContent = muted ? '🔇' : '🔊';
+};
+$('muteBtn').textContent = muted ? '🔇' : '🔊';
+
+renderDots();
+if(unlocked() > 0) $('playBtn').textContent = 'CONTINUE ▶';
+</script>
+</body>
+</html>
